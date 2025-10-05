@@ -1,0 +1,36 @@
+name: Generate Documentation
+
+on:
+  push:
+    paths:
+      - "README.md"
+
+jobs:
+  build-docs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt || true
+
+      - name: Generate HTML documentation
+        run: |
+          mkdir -p docs
+          pandoc README.md -o docs/index.html
+
+      - name: Commit and push docs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/index.html
+          git commit -m "Auto-generate HTML docs from README.md" || echo "No changes to commit"
+          git push
